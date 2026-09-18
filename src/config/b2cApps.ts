@@ -12,7 +12,8 @@ export interface B2CEnvConfig {
   clientId: string;           // Azure App Registration client ID
   policy: string;             // B2C policy name, e.g. "B2C_1A_SUSI"
   scopes: string[];           // OIDC scopes
-  inviteValidateUrl?: string; // Power Automate URL: POST { Token } → { tokenValid }
+  inviteValidateUrl?: string;
+  inviteValidateMethod?: 'GET' | 'POST';
 }
 
 export interface B2CAppConfig {
@@ -36,12 +37,15 @@ function parseScopes(raw: string | undefined): string[] {
  * Returns the config even if empty — callers check `isConfigured()`.
  */
 function envConfig(prefix: string, env: string): B2CEnvConfig {
+  const inviteValidateMethod = e[`${prefix}_${env}_INVITE_VALIDATE_METHOD`]?.toUpperCase();
+
   return {
     tenantDomain:      e[`${prefix}_${env}_TENANT_DOMAIN`]        ?? '',
     clientId:          e[`${prefix}_${env}_CLIENT_ID`]             ?? '',
     policy:            e[`${prefix}_${env}_POLICY`]                ?? '',
     scopes:            parseScopes(e[`${prefix}_${env}_SCOPE`]),
     inviteValidateUrl: e[`${prefix}_${env}_INVITE_VALIDATE_URL`],
+    inviteValidateMethod: inviteValidateMethod === 'GET' ? 'GET' : 'POST',
   };
 }
 

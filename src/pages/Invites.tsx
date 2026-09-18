@@ -18,6 +18,14 @@ type InviteState =
   | 'missing-config';
 
 interface ValidateResponse {
+  data?: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phoneNumber?: string;
+    mobileNumber?: string;
+    tokenValid: boolean;
+  };
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -44,17 +52,25 @@ export default function Invites() {
 
       setPageState('validating');
       try {
-        const res = await fetch(envCfg.inviteValidateUrl, {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ Token: token }),
-        });
+        const method = envCfg.inviteValidateMethod ?? 'POST';
+        const validationUrl = new URL(envCfg.inviteValidateUrl);
+        const requestInit: RequestInit = { method };
+
+        if (method === 'GET') {
+          validationUrl.searchParams.set('Token', token);
+        } else {
+          requestInit.headers = { 'Content-Type': 'application/json' };
+          requestInit.body = JSON.stringify({ Token: token });
+        }
+
+        const res = await fetch(validationUrl, requestInit);
 
         if (!res.ok) { setPageState('network-error'); return; }
 
         const data = await res.json() as ValidateResponse;
+        const validation = data.data ?? data;
 
-        if (data.tokenValid) {
+        if (validation.tokenValid) {
           setPageState('redirecting');
           savePendingAuth(appId, env);
           selectApp(app, env);
