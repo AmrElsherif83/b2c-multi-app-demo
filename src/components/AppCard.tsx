@@ -95,6 +95,7 @@ export default function AppCard({ app }: AppCardProps) {
                 ? <span className="text-emerald-600 font-sans font-semibold">enabled</span>
                 : <span className="text-gray-400 font-sans">disabled</span>}
             </div>
+            {app.id === 'app4' && <div className="font-sans text-blue-700">Open signup through the B2C policy — no invitation needed.</div>}
           </div>
         )}
 

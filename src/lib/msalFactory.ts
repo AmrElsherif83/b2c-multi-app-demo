@@ -98,6 +98,7 @@ export async function initializeMsalInstance(
 // ---------------------------------------------------------------------------
 
 export const PENDING_KEY = 'b2c_demo_pending';
+export const GAZAAL_SELECTION_KEY = 'b2c_demo_gazaal_selection';
 
 export interface PendingAuth {
   appId: string;
@@ -119,6 +120,14 @@ export function loadPendingAuth(): PendingAuth | null {
 
 export function clearPendingAuth(): void {
   sessionStorage.removeItem(PENDING_KEY);
+}
+
+export function saveGazaalSelection(env: string): void {
+  sessionStorage.setItem(GAZAAL_SELECTION_KEY, env);
+}
+
+export function clearGazaalSelection(): void {
+  sessionStorage.removeItem(GAZAAL_SELECTION_KEY);
 }
 
 /**

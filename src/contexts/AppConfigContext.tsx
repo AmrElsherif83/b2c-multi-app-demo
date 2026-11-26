@@ -6,9 +6,9 @@ import React, {
   ReactNode,
 } from 'react';
 import type { PublicClientApplication } from '@azure/msal-browser';
-import { B2C_APPS, getEnvConfig } from '../config/b2cApps';
+import { B2C_APPS, getEnvConfig, isConfigured } from '../config/b2cApps';
 import type { B2CAppConfig, Environment } from '../config/b2cApps';
-import { getMsalInstance, savePendingAuth, loadPendingAuth } from '../lib/msalFactory';
+import { getMsalInstance, savePendingAuth, loadPendingAuth, GAZAAL_SELECTION_KEY } from '../lib/msalFactory';
 
 interface AppConfigState {
   app:  B2CAppConfig | null;
@@ -29,12 +29,17 @@ const AppConfigContext = createContext<AppConfigContextType | undefined>(undefin
  * This runs synchronously during initial render so AuthCallback has state immediately.
  */
 function restoreFromStorage(): AppConfigState {
-  const pending = loadPendingAuth();
+  const savedEnv = window.location.pathname === '/gazaal'
+    ? sessionStorage.getItem(GAZAAL_SELECTION_KEY)
+    : null;
+  const pending = savedEnv ? { appId: 'app4', env: savedEnv } : loadPendingAuth();
   if (!pending) return { app: null, env: null, msal: null };
 
   const app    = B2C_APPS.find(a => a.id === pending.appId) ?? null;
   const envCfg = app ? getEnvConfig(pending.appId, pending.env as Environment) : undefined;
-  if (!app || !envCfg) return { app: null, env: null, msal: null };
+  if (!app || !isConfigured(envCfg) || !['dev', 'stage', 'prod'].includes(pending.env)) {
+    return { app: null, env: null, msal: null };
+  }
 
   const msal = getMsalInstance(pending.appId, pending.env, envCfg);
   return { app, env: pending.env as Environment, msal };

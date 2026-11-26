@@ -2,16 +2,18 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { B2C_APPS } from '../config/b2cApps';
 import { useAuth } from '../contexts/AuthContext';
+import { useAppConfig } from '../contexts/AppConfigContext';
 import Header from '../components/Header';
 import AppCard from '../components/AppCard';
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const { app } = useAppConfig();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) navigate('/welcome', { replace: true });
-  }, [isAuthenticated, navigate]);
+    if (isAuthenticated) navigate(app?.id === 'app4' ? '/gazaal' : '/welcome', { replace: true });
+  }, [isAuthenticated, app, navigate]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100">

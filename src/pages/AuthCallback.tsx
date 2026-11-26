@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { B2C_APPS, getEnvConfig } from '../config/b2cApps';
+import { B2C_APPS, getEnvConfig, isConfigured } from '../config/b2cApps';
 import type { Environment } from '../config/b2cApps';
 import {
   initializeMsalInstance,
   loadPendingAuth,
   clearPendingAuth,
+  saveGazaalSelection,
 } from '../lib/msalFactory';
 import { useAuth, decodeJwtClaims } from '../contexts/AuthContext';
 import { useAppConfig } from '../contexts/AppConfigContext';
@@ -28,9 +29,10 @@ export default function AuthCallback() {
       const urlErr = sp.get('error') || hp.get('error');
 
       if (urlErr) {
-        const raw  = sp.get('error_description') || hp.get('error_description') || urlErr;
-        const desc = decodeURIComponent(raw.replace(/\+/g, ' '));
-        if (!cancelled) { setErrorMsg(desc); setStatus('error'); }
+        if (!cancelled) {
+          setErrorMsg('Sign-in was cancelled or could not be completed. Please return to the launcher and try again.');
+          setStatus('error');
+        }
         return;
       }
 
@@ -52,7 +54,7 @@ export default function AuthCallback() {
         ? getEnvConfig(pending.appId, pending.env as Environment)
         : undefined;
 
-      if (!appCfg || !envCfg) {
+      if (!appCfg || !isConfigured(envCfg)) {
         if (!cancelled) {
           setErrorMsg(`Unknown app configuration: ${pending.appId} / ${pending.env}`);
           setStatus('error');
@@ -100,13 +102,15 @@ export default function AuthCallback() {
 
         // ── 5. Restore context and navigate to welcome ──
         selectApp(appCfg, pending.env as Environment);
+        instance.setActiveAccount(result.account);
         setSession(user, result.accessToken || '', result.idToken || '');
+        if (appCfg.id === 'app4') saveGazaalSelection(pending.env);
         clearPendingAuth();
 
-        if (!cancelled) navigate('/welcome', { replace: true });
-      } catch (err) {
+        if (!cancelled) navigate(appCfg.id === 'app4' ? '/gazaal' : '/welcome', { replace: true });
+      } catch {
         if (!cancelled) {
-          setErrorMsg(err instanceof Error ? err.message : String(err));
+          setErrorMsg('Sign-in could not be completed. Please return to the launcher and try again.');
           setStatus('error');
         }
       }

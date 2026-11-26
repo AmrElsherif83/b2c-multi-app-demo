@@ -5,7 +5,7 @@ import Header from '../components/Header';
 import EnvBadge from '../components/EnvBadge';
 
 export default function Welcome() {
-  const { user, accessToken, idToken, logout } = useAuth();
+  const { user, accessToken, idToken, logout, error } = useAuth();
   const { app, env } = useAppConfig();
   const navigate = useNavigate();
 
@@ -16,8 +16,7 @@ export default function Welcome() {
       : {};
 
   function handleLogout() {
-    logout();
-    navigate('/', { replace: true });
+    void logout();
   }
 
   return (
@@ -25,6 +24,7 @@ export default function Welcome() {
       <Header />
 
       <main className="max-w-4xl mx-auto px-4 py-12">
+        {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
 
         {/* Welcome banner */}
         <div
@@ -77,21 +77,6 @@ export default function Welcome() {
               </pre>
             </div>
           </div>
-
-          {/* Access token preview */}
-          {accessToken && (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:col-span-2">
-              <h2 className="text-base font-semibold text-gray-800 mb-1 flex items-center gap-2">
-                <span>🎫</span> Access Token
-                <span className="text-xs text-gray-400 font-normal">
-                  (first 200 chars)
-                </span>
-              </h2>
-              <div className="text-xs font-mono text-gray-500 bg-gray-50 rounded-lg p-3 break-all overflow-hidden max-h-20">
-                {accessToken.substring(0, 200)}{accessToken.length > 200 ? '…' : ''}
-              </div>
-            </div>
-          )}
 
         </div>
 

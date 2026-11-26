@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getEnvConfig, isConfigured, B2C_APPS } from '../config/b2cApps';
 import type { Environment } from '../config/b2cApps';
@@ -9,8 +9,11 @@ export default function SignIn() {
   const [searchParams] = useSearchParams();
   const { selectApp } = useAppConfig();
   const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const appId = searchParams.get('appId');
     const env   = searchParams.get('env') as Environment | null;
 
@@ -35,8 +38,8 @@ export default function SignIn() {
         clearStaleInteraction();
         return instance.loginRedirect({ scopes: envCfg.scopes });
       })
-      .catch(err => {
-        setError(err instanceof Error ? err.message : String(err));
+      .catch(() => {
+        setError('Unable to start sign-in. Please return to the launcher and try again.');
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -47,6 +50,7 @@ export default function SignIn() {
         <div className="bg-white rounded-2xl border border-red-200 p-8 max-w-md text-center shadow-sm">
           <p className="text-red-600 font-semibold mb-2">Sign-in error</p>
           <p className="text-sm text-gray-500 break-all">{error}</p>
+          <a className="mt-4 inline-block text-blue-700 underline" href="/">Return to launcher</a>
         </div>
       </div>
     );

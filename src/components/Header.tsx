@@ -32,7 +32,7 @@ export default function Header() {
               {user?.name || user?.email}
             </span>
             <button
-              onClick={() => { logout(); navigate('/'); }}
+              onClick={() => { void logout(); }}
               className="text-sm text-red-500 hover:text-red-700 transition-colors font-semibold shrink-0"
             >
               Sign Out

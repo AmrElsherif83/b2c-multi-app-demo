@@ -36,7 +36,7 @@ function parseScopes(raw: string | undefined): string[] {
  * Build a B2CEnvConfig from VITE_{prefix}_{ENV}_* variables.
  * Returns the config even if empty — callers check `isConfigured()`.
  */
-function envConfig(prefix: string, env: string): B2CEnvConfig {
+function envConfig(prefix: string, env: string, allowInvites = true): B2CEnvConfig {
   const inviteValidateMethod = e[`${prefix}_${env}_INVITE_VALIDATE_METHOD`]?.toUpperCase();
 
   return {
@@ -44,7 +44,7 @@ function envConfig(prefix: string, env: string): B2CEnvConfig {
     clientId:          e[`${prefix}_${env}_CLIENT_ID`]             ?? '',
     policy:            e[`${prefix}_${env}_POLICY`]                ?? '',
     scopes:            parseScopes(e[`${prefix}_${env}_SCOPE`]),
-    inviteValidateUrl: e[`${prefix}_${env}_INVITE_VALIDATE_URL`],
+    inviteValidateUrl: allowInvites ? e[`${prefix}_${env}_INVITE_VALIDATE_URL`] : undefined,
     inviteValidateMethod: inviteValidateMethod === 'GET' ? 'GET' : 'POST',
   };
 }
@@ -92,6 +92,18 @@ export const B2C_APPS: B2CAppConfig[] = [
       dev:   envConfig('VITE_APP3', 'DEV'),
       stage: envConfig('VITE_APP3', 'STAGE'),
       prod:  envConfig('VITE_APP3', 'PROD'),
+    },
+  },
+  {
+    id: 'app4',
+    name: e.VITE_APP4_NAME ?? 'Gazaal',
+    description: e.VITE_APP4_DESC ?? 'A family centre for the early years',
+    icon: '☀️',
+    gradient: 'from-sky-700 to-blue-900',
+    environments: {
+      dev: envConfig('VITE_APP4', 'DEV', false),
+      stage: envConfig('VITE_APP4', 'STAGE', false),
+      prod: envConfig('VITE_APP4', 'PROD', false),
     },
   },
 ];
