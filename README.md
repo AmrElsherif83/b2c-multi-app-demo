@@ -43,13 +43,7 @@ npm install
 
 ### 2. Configure environment variables
 
-Keep the tracked `.env` intact. Put local overrides in `.env.local` (ignored by Git); copy only the variables you need from `.env.example`:
-
-```bash
-Copy-Item .env.example .env.local
-```
-
-Open `.env.local` and set the variables for each app you want to enable. Vite embeds all `VITE_*` values in the browser bundle: **never put secrets in them**.
+The tracked `.env` includes Gazaal DEV's public settings. For other settings or local overrides, create `.env.local` (ignored by Git) and copy only the variables you need from `.env.example`. Existing `.env.local` values take precedence over `.env`. Vite embeds all `VITE_*` values in the browser bundle: **never put secrets in them**.
 
 ```env
 # App 1 — DEV environment
@@ -62,7 +56,7 @@ VITE_APP1_DEV_SCOPE=openid profile offline_access
 
 Leave an env block empty to mark it as **"not set"** (the button will be disabled).
 
-Gazaal is `app4`. Its confirmed DEV client ID, tenant, policy, and standard OIDC scopes are provided in `.env.example`; copy the APP 4 block to `.env.local`. STAGE and PROD are deliberately blank. Gazaal uses open signup through its B2C policy, not the invitation flow. Sign-in, sign-up, verification and password reset are provided by that policy, not by this demo.
+Gazaal is `app4`. Its confirmed DEV client ID, tenant, policy, and standard OIDC scopes are provided in `.env` and `.env.example`. STAGE and PROD are deliberately unconfigured. Gazaal uses open signup through its B2C policy, not the invitation flow. Sign-in, sign-up, verification and password reset are provided by that policy, not by this demo.
 
 ### 3. Register the redirect URI in Azure
 
